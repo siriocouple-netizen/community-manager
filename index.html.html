@@ -1,0 +1,646 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Space Grotesk',sans-serif;background:transparent;color:var(--color-text-primary)}
+.app{max-width:680px;margin:0 auto;padding:0}
+.home{padding:1.5rem 0}
+.home-title{font-size:22px;font-weight:700;margin-bottom:4px}
+.home-sub{font-size:13px;color:var(--color-text-secondary);margin-bottom:1.5rem}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.5rem}
+.stat-card{background:var(--color-background-secondary);border-radius:10px;padding:12px;text-align:center}
+.stat-num{font-size:22px;font-weight:700;font-family:'IBM Plex Mono',monospace}
+.stat-label{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.25rem}
+.mode-btn{background:var(--color-background-primary);border:1.5px solid var(--color-border-secondary);border-radius:12px;padding:14px;cursor:pointer;text-align:left;transition:all .15s}
+.mode-btn:hover,.mode-btn.active{border-color:#185FA5;background:#E6F1FB}
+.mode-icon{font-size:20px;margin-bottom:6px}
+.mode-name{font-size:14px;font-weight:600;color:var(--color-text-primary)}
+.mode-desc{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.25rem;align-items:center}
+.filter-label{font-size:12px;color:var(--color-text-secondary)}
+.tag{padding:5px 11px;border-radius:99px;border:1px solid var(--color-border-secondary);font-size:12px;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-secondary);transition:all .12s}
+.tag.active{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+.source-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.25rem;align-items:center}
+.start-btn{width:100%;padding:14px;border-radius:10px;background:var(--color-text-primary);color:var(--color-background-primary);border:none;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:opacity .15s}
+.start-btn:hover{opacity:.85}
+.link-btn{background:none;border:none;cursor:pointer;font-size:13px;color:var(--color-text-secondary);font-family:inherit;text-decoration:underline;margin-top:10px;display:block;text-align:center}
+
+/* QUIZ */
+.quiz{padding:1rem 0 2rem}
+.quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.quiz-back{background:none;border:none;cursor:pointer;font-size:13px;color:var(--color-text-secondary);padding:6px 10px;border-radius:8px;font-family:inherit}
+.quiz-back:hover{background:var(--color-background-secondary)}
+.quiz-progress-text{font-size:13px;color:var(--color-text-secondary);font-family:'IBM Plex Mono',monospace}
+.progress-bar{height:4px;background:var(--color-background-secondary);border-radius:99px;margin-bottom:1.5rem;overflow:hidden}
+.progress-fill{height:100%;background:#1D9E75;border-radius:99px;transition:width .3s}
+.q-meta{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.q-tag{font-size:11px;padding:3px 10px;border-radius:99px;font-weight:600}
+.q-tag.tema{background:#E6F1FB;color:#185FA5}
+.q-tag.src-docx{background:#EEEDFE;color:#3C3489}
+.q-tag.src-kah{background:#E1F5EE;color:#0F6E56}
+.question-text{font-size:16px;font-weight:600;line-height:1.5;margin-bottom:1.25rem}
+.options{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+.option{padding:12px 16px;border-radius:10px;border:1.5px solid var(--color-border-secondary);cursor:pointer;font-size:14px;color:var(--color-text-primary);transition:all .12s;display:flex;align-items:flex-start;gap:10px;line-height:1.45;background:var(--color-background-primary);text-align:left}
+.option:hover:not(.disabled){border-color:#185FA5;background:#E6F1FB;color:#185FA5}
+.option.correct{border-color:#1D9E75;background:#E1F5EE;color:#0F6E56}
+.option.wrong{border-color:#D85A30;background:#FAECE7;color:#993C1D}
+.option.show-correct{border-color:#1D9E75;background:#E1F5EE;color:#0F6E56}
+.option.disabled{cursor:default}
+.opt-letter{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:12px;background:var(--color-background-secondary);padding:2px 6px;border-radius:4px;flex-shrink:0;margin-top:1px}
+.explanation{background:var(--color-background-secondary);border-radius:10px;padding:14px;font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:1rem;border-left:3px solid #1D9E75;display:none}
+.explanation.wrong-exp{border-left-color:#D85A30}
+.explanation.show{display:block}
+.next-btn{width:100%;padding:13px;border-radius:10px;background:var(--color-text-primary);color:var(--color-background-primary);border:none;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;cursor:pointer;display:none}
+.next-btn.show{display:block}
+
+/* FLASH */
+.flashcard-wrap{perspective:1000px;margin:1.5rem 0;cursor:pointer}
+.flashcard{position:relative;width:100%;min-height:180px;transition:transform .5s;transform-style:preserve-3d}
+.flashcard.flipped{transform:rotateY(180deg)}
+.card-face{position:absolute;width:100%;min-height:180px;backface-visibility:hidden;border-radius:14px;border:1.5px solid var(--color-border-secondary);padding:24px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.card-front{background:var(--color-background-primary)}
+.card-back{background:var(--color-background-secondary);transform:rotateY(180deg)}
+.card-hint{font-size:11px;color:var(--color-text-secondary);margin-bottom:12px}
+.card-q{font-size:15px;font-weight:600;line-height:1.5}
+.card-a{font-size:14px;color:#1D9E75;font-weight:600;line-height:1.5}
+.card-controls{display:flex;gap:8px}
+.card-btn{flex:1;padding:10px;border-radius:8px;border:1px solid var(--color-border-secondary);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .12s}
+.card-btn.yes{background:#E1F5EE;color:#1D9E75;border-color:#1D9E75}
+.card-btn.no{background:#FAECE7;color:#D85A30;border-color:#D85A30}
+
+/* RESULTS */
+.results{padding:1.5rem 0;text-align:center}
+.score-circle{width:110px;height:110px;border-radius:50%;margin:0 auto 1rem;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:28px;font-weight:700;font-family:'IBM Plex Mono',monospace}
+.score-circle.pass{background:#E1F5EE;color:#1D9E75;border:3px solid #1D9E75}
+.score-circle.fail{background:#FAECE7;color:#D85A30;border:3px solid #D85A30}
+.score-circle .score-label{font-size:11px;font-weight:500;font-family:'Space Grotesk',sans-serif}
+.results-title{font-size:20px;font-weight:700;margin-bottom:6px}
+.results-sub{font-size:14px;color:var(--color-text-secondary);margin-bottom:1.5rem}
+.results-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:1.5rem}
+.res-stat{background:var(--color-background-secondary);border-radius:10px;padding:12px}
+.res-num{font-size:20px;font-weight:700;font-family:'IBM Plex Mono',monospace}
+.res-num.g{color:#1D9E75}.res-num.r{color:#D85A30}.res-num.b{color:#185FA5}
+.res-lbl{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.review-list{text-align:left;margin-bottom:1.5rem}
+.review-title{font-size:12px;font-weight:600;color:var(--color-text-secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em}
+.review-item{padding:10px 12px;border-radius:8px;background:#FAECE7;border-left:3px solid #D85A30;margin-bottom:6px;font-size:13px}
+.review-correct{font-size:12px;color:#1D9E75;margin-top:4px;font-weight:500}
+.res-btns{display:flex;gap:8px}
+.res-btn{flex:1;padding:12px;border-radius:10px;border:1.5px solid var(--color-border-secondary);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-primary);transition:all .12s}
+.res-btn:hover{background:var(--color-background-secondary)}
+.res-btn.primary{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+
+/* CHEAT */
+.cheatsheet{padding:1rem 0 2rem}
+.cs-back{background:none;border:none;cursor:pointer;font-size:14px;color:var(--color-text-secondary);padding:6px 0;font-family:inherit;display:flex;align-items:center;gap:6px;margin-bottom:1rem}
+.cs-title{font-size:18px;font-weight:700;margin-bottom:1rem}
+.cs-section{margin-bottom:10px;border:1px solid var(--color-border-tertiary);border-radius:10px;overflow:hidden}
+.cs-head{padding:12px 14px;background:var(--color-background-secondary);font-size:13px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.cs-body{padding:12px 14px;font-size:13px;display:none}
+.cs-body.open{display:block}
+.cs-row{display:flex;gap:8px;align-items:baseline;padding:4px 0;border-bottom:.5px solid var(--color-border-tertiary)}
+.cs-row:last-child{border-bottom:none}
+.cs-key{font-weight:600;color:var(--color-text-primary);min-width:150px;font-size:12px;flex-shrink:0}
+.cs-val{color:var(--color-text-secondary);font-size:12px;line-height:1.5}
+.hidden{display:none!important}
+</style>
+
+<div class="app" id="app">
+
+<!-- HOME -->
+<div class="home" id="screen-home">
+  <div class="home-title">📱 Simulador CM T8–T15</div>
+  <div class="home-sub" id="home-sub">106 preguntas · Examen + Kahoot T8–T15</div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-num" id="stat-total">106</div><div class="stat-label">Total</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-done">0</div><div class="stat-label">Hechas</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-correct">0</div><div class="stat-label">Correctas</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-pct">—</div><div class="stat-label">% Acierto</div></div>
+  </div>
+  <div class="mode-grid">
+    <button class="mode-btn active" onclick="setMode('simulacro',this)"><div class="mode-icon">⏱</div><div class="mode-name">Simulacro</div><div class="mode-desc">40 preguntas · como el examen real</div></button>
+    <button class="mode-btn" onclick="setMode('flashcards',this)"><div class="mode-icon">🃏</div><div class="mode-name">Flashcards</div><div class="mode-desc">Repasa conceptos girando cartas</div></button>
+    <button class="mode-btn" onclick="setMode('porTema',this)"><div class="mode-icon">📖</div><div class="mode-name">Por tema</div><div class="mode-desc">Estudia tema a tema</div></button>
+    <button class="mode-btn" onclick="setMode('fallos',this)"><div class="mode-icon">🎯</div><div class="mode-name">Mis fallos</div><div class="mode-desc">Solo las preguntas que fallas</div></button>
+  </div>
+
+  <div id="filters-tema" class="filter-row" style="display:none">
+    <span class="filter-label">Tema:</span>
+    <span class="tag active" onclick="selTema(this,'todos')">Todos</span>
+    <span class="tag" onclick="selTema(this,'T8')">T8</span>
+    <span class="tag" onclick="selTema(this,'T9')">T9</span>
+    <span class="tag" onclick="selTema(this,'T10')">T10</span>
+    <span class="tag" onclick="selTema(this,'T11')">T11</span>
+    <span class="tag" onclick="selTema(this,'T12')">T12</span>
+    <span class="tag" onclick="selTema(this,'T13')">T13</span>
+    <span class="tag" onclick="selTema(this,'T14')">T14</span>
+    <span class="tag" onclick="selTema(this,'T15')">T15</span>
+  </div>
+
+  <div class="source-row" id="filters-source">
+    <span class="filter-label">Fuente:</span>
+    <span class="tag active" onclick="selSrc(this,'todas')">Todas</span>
+    <span class="tag" onclick="selSrc(this,'docx')">📝 Examen (82)</span>
+    <span class="tag" onclick="selSrc(this,'kah')">🎮 Kahoot (24)</span>
+  </div>
+
+  <button class="start-btn" id="start-btn" onclick="startSession()">Empezar simulacro ↗</button>
+  <button class="link-btn" onclick="showCheatsheet()">Ver resumen por temas →</button>
+</div>
+
+<!-- QUIZ -->
+<div class="quiz hidden" id="screen-quiz">
+  <div class="quiz-header">
+    <button class="quiz-back" onclick="goHome()">← Salir</button>
+    <span class="quiz-progress-text" id="q-progress">1/40</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  <div class="q-meta" id="q-meta"></div>
+  <div class="question-text" id="q-text"></div>
+  <div class="options" id="q-options"></div>
+  <div class="explanation" id="q-explanation"></div>
+  <button class="next-btn" id="next-btn" onclick="nextQuestion()">Siguiente →</button>
+</div>
+
+<!-- FLASH -->
+<div class="quiz hidden" id="screen-flash">
+  <div class="quiz-header">
+    <button class="quiz-back" onclick="goHome()">← Salir</button>
+    <span class="quiz-progress-text" id="f-progress">1/—</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="f-fill" style="width:0%"></div></div>
+  <div class="q-meta" id="f-meta"></div>
+  <div class="flashcard-wrap" onclick="flipCard()">
+    <div class="flashcard" id="flashcard">
+      <div class="card-face card-front"><div class="card-hint">— toca para ver la respuesta —</div><div class="card-q" id="f-question"></div></div>
+      <div class="card-face card-back"><div class="card-hint">¿Lo sabías?</div><div class="card-a" id="f-answer"></div></div>
+    </div>
+  </div>
+  <div class="card-controls" id="card-controls" style="display:none">
+    <button class="card-btn no" onclick="cardResult(false)">✗ No lo sabía</button>
+    <button class="card-btn yes" onclick="cardResult(true)">✓ Lo sabía</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="results hidden" id="screen-results">
+  <div class="score-circle" id="score-circle"><div id="score-pct">0%</div><div class="score-label" id="score-label">—</div></div>
+  <div class="results-title" id="res-title">Simulacro completado</div>
+  <div class="results-sub" id="res-sub"></div>
+  <div class="results-grid">
+    <div class="res-stat"><div class="res-num g" id="res-correct">0</div><div class="res-lbl">Correctas</div></div>
+    <div class="res-stat"><div class="res-num r" id="res-wrong">0</div><div class="res-lbl">Fallos</div></div>
+    <div class="res-stat"><div class="res-num b" id="res-total">0</div><div class="res-lbl">Total</div></div>
+  </div>
+  <div class="review-list" id="review-list"></div>
+  <div class="res-btns">
+    <button class="res-btn" onclick="goHome()">← Inicio</button>
+    <button class="res-btn primary" onclick="repeatFails()">Repetir fallos ↗</button>
+  </div>
+</div>
+
+<!-- CHEAT -->
+<div class="cheatsheet hidden" id="screen-cheat">
+  <button class="cs-back" onclick="goHome()">← Inicio</button>
+  <div class="cs-title">📋 Resumen por temas</div>
+  <div id="cheat-content"></div>
+</div>
+
+</div>
+
+<script>
+const Q=[
+// ── T8 EXAMEN ──
+{id:1,t:"T8",s:"docx",q:"¿Qué método mide la probabilidad de recomendación de la marca?",o:["CSAT","Análisis de comentarios y menciones","Net Promoter Score (NPS)","Tiempo medio de respuesta (TMR)"],c:2,e:"El <b>NPS (Net Promoter Score)</b> mide la probabilidad de que un cliente recomiende la marca. Clasifica a los usuarios en detractores (0-6), pasivos (7-8) y promotores (9-10)."},
+{id:2,t:"T8",s:"docx",q:"¿Qué debe hacer un Community Manager ante una crisis de reputación?",o:["Bloquear a todos los usuarios.","Actuar con transparencia, rapidez y empatía.","Ignorar los comentarios para que desaparezcan.","Borrar todo el contenido comprometido."],c:1,e:"Ante una crisis: <b>actuar rápido con transparencia</b>, asumir errores si los hay, emitir un comunicado oficial y mantener empatía en todo momento."},
+{id:3,t:"T8",s:"docx",q:"¿Cuál de las siguientes opciones representa una norma básica de la netiqueta?",o:["Escribir siempre en mayúsculas para destacar los mensajes","Enviar repetidamente el mismo mensaje para asegurar que se lea","Utilizar insultos si alguien no está de acuerdo","Evitar escribir en mayúsculas para no transmitir que se está gritando"],c:3,e:"La <b>netiqueta</b> establece que escribir en MAYÚSCULAS equivale a gritar en entornos digitales y debe evitarse. También prohíbe insultos, spam y falta de respeto."},
+{id:4,t:"T8",s:"docx",q:"¿Cuál es el tiempo de respuesta recomendado para casos urgentes en la atención al cliente digital?",o:["Dentro de las primeras 24 horas","Entre 6 y 8 horas durante el día hábil","En menos de 2 o 3 horas durante la jornada laboral","No es necesario priorizar estos casos"],c:2,e:"Para <b>casos urgentes</b> (quejas, crisis, incidencias): actuar en <b>menos de 2-3 horas</b> durante la jornada laboral. Aunque no se pueda resolver, hay que acusar recibo inmediatamente."},
+{id:5,t:"T8",s:"docx",q:"¿Cuál es una acción clave en la gestión de una crisis para proteger la reputación de una marca?",o:["Mantener silencio hasta que la situación se resuelva por sí sola","Emitir un comunicado oficial claro y transparente si la situación lo requiere","Culpar a los usuarios para evitar asumir responsabilidades","Retrasar la respuesta para analizar la situación durante varios días"],c:1,e:"<b>Emitir un comunicado oficial</b> claro y transparente es una acción clave en la gestión de crisis. Debe transmitir calma, explicar qué ocurrió y qué medidas se toman."},
+{id:6,t:"T8",s:"docx",q:"¿Qué define la política de comentarios?",o:["La estrategia de venta de la marca en redes","Cómo actuar ante comentarios negativos, ofensivos o positivos","El calendario editorial de publicaciones","Las métricas de rendimiento en redes sociales"],c:1,e:"La <b>política de comentarios</b> regula la moderación: ante negativos → diálogo y empatía; ofensivos → eliminar/silenciar; positivos → agradecer públicamente."},
+{id:7,t:"T8",s:"docx",q:"¿Qué aspecto distingue a un troll en redes sociales?",o:["Publicar contenido educativo.","Provocar conflictos con comentarios negativos.","Gestionar campañas de reputación.","Usar lenguaje corporativo."],c:1,e:"Un <b>troll</b> se distingue por publicar comentarios destinados a provocar conflictos, discusiones o reacciones emocionales negativas, sin intención constructiva."},
+{id:8,t:"T8",s:"docx",q:"¿Qué ventaja ofrece el CRM social?",o:["Genera automáticamente publicaciones virales","Mejora el diseño gráfico de las publicaciones","Permite personalizar respuestas según el historial del cliente","Elimina la necesidad de atención al cliente humana"],c:2,e:"El <b>CRM social</b> integra redes sociales con la base de datos de clientes, permitiendo personalizar cada respuesta según el historial de compra o contacto previo."},
+{id:9,t:"T8",s:"docx",q:"¿Qué significa CRM social?",o:["Sistema exclusivo de diseño y edición multimedia","Plataforma para programar reels en TikTok","Integración de redes sociales con la base de datos de clientes para personalizar interacciones","Software para automatizar emails masivos"],c:2,e:"<b>CRM social</b> = integración de la gestión de redes sociales con la base de datos de clientes. Herramientas: HubSpot, Salesforce Social Studio."},
+{id:10,t:"T8",s:"docx",q:"¿Cuál es el tiempo de respuesta óptimo en mensajes urgentes?",o:["Menos de 24 horas","Entre 24 y 48 horas","Menos de 2-3 horas durante la jornada laboral","En el mismo día hábil sin especificar"],c:2,e:"Tiempo óptimo urgentes: <b>menos de 2-3 horas</b> durante la jornada laboral. Si no hay solución inmediata, al menos comunicar que el caso está siendo atendido."},
+{id:11,t:"T8",s:"docx",q:"¿Qué indica la netiqueta sobre el uso de mayúsculas?",o:["Que se deben usar para resaltar ideas importantes","Que no tiene relevancia en la comunicación digital","Que equivale a gritar y debe evitarse","Que solo se usan en títulos de publicaciones"],c:2,e:"Según la <b>netiqueta</b>, escribir en MAYÚSCULAS equivale a gritar en el entorno digital y debe evitarse en la comunicación habitual."},
+{id:12,t:"T8",s:"docx",q:"¿Qué caracteriza a una crítica destructiva en redes sociales?",o:["Que contiene datos estadísticos.","Que carece de argumentos y busca dañar.","Que compara varios puntos de vista.","Que fomenta el debate ético."],c:1,e:"La <b>crítica destructiva</b> carece de argumentos sólidos y su único objetivo es dañar la imagen de la persona o marca, sin aportar nada constructivo."},
+{id:13,t:"T8",s:"docx",q:"¿Cuál es una acción recomendada en la prevención de crisis de reputación?",o:["No responder hasta que la situación se calme sola","Bloquear a todos los usuarios críticos","Revisar exhaustivamente el contenido antes de publicarlo","Ignorar los comentarios negativos para no darles relevancia"],c:2,e:"La <b>prevención de crisis</b> se basa en tres pilares: revisión exhaustiva del contenido antes de publicar, monitorización activa y protocolos definidos."},
+{id:14,t:"T8",s:"docx",q:"¿Qué herramienta permite ver y responder mensajes en tiempo real en varias redes desde un solo lugar?",o:["Canva","Later","Hootsuite","Brandwatch"],c:2,e:"<b>Hootsuite</b> centraliza la bandeja de entrada de todas las redes sociales, permitiendo ver y responder mensajes e interacciones en tiempo real desde un solo panel."},
+{id:15,t:"T8",s:"docx",q:"¿En qué consiste la técnica de silenciamiento?",o:["Eliminar los comentarios de un usuario de la plataforma","Ocultar sus comentarios sin notificarle","Responder públicamente con un mensaje de advertencia","Bloquear al usuario de la comunidad"],c:1,e:"El <b>silenciamiento</b> consiste en ocultar los comentarios de un usuario para el resto de la comunidad, aunque el propio usuario los sigue viendo normalmente."},
+// T8 KAHOOT
+{id:16,t:"T8",s:"kah",q:"¿Qué significa escribir en mayúsculas dentro de un mensaje en entornos digitales?",o:["Que el mensaje es muy importante","Que el usuario está gritando","Que el mensaje es privado","Ninguna de las anteriores es correcta"],c:1,e:"Según la netiqueta, escribir en <b>MAYÚSCULAS</b> equivale a estar <b>gritando</b> en el entorno digital."},
+{id:17,t:"T8",s:"kah",q:"¿Cómo se recomienda actuar ante un comentario negativo en un entorno digital?",o:["Ignorarlo por completo","Responder con ironía para desahogarse","Eliminarlo inmediatamente","Priorizar el diálogo, responder con empatía y ofrecer soluciones"],c:3,e:"Ante comentarios negativos: <b>priorizar el diálogo</b>, responder con empatía, ofrecer soluciones y nunca ignorar ni responder con agresividad."},
+{id:18,t:"T8",s:"kah",q:"¿Cuál es el tiempo estándar recomendado para responder en redes sociales?",o:["Responder en menos de 24 h","Responder en 48 h","Responder en dos semanas","Responder en media hora"],c:0,e:"El tiempo <b>estándar general</b> es responder en un plazo no mayor a <b>24 horas</b> en la mayoría de las redes sociales."},
+{id:19,t:"T8",s:"kah",q:"¿Qué acción se considera una falta de netiqueta en entornos digitales?",o:["Respetar turnos","Escribir en mayúsculas","Evitar spam","Usar lenguaje neutro"],c:1,e:"<b>Escribir en mayúsculas</b> es una falta de netiqueta porque equivale a gritar en entornos digitales."},
+// ── T9 EXAMEN ──
+{id:20,t:"T9",s:"docx",q:"Según el tema, ¿Cuál de las siguientes herramientas se considera de escucha social?",o:["Metricool","Talkwalker","Buffer","Creator Studio"],c:1,e:"<b>Talkwalker</b> es una herramienta de escucha social avanzada que analiza texto, imágenes y vídeos en redes y medios digitales, detectando incluso logotipos compartidos."},
+{id:21,t:"T9",s:"docx",q:"¿Qué herramienta se utiliza para monitorizar menciones y hashtags en campañas?",o:["HypeAuditor","Heepsy","Metricool","Upfluence"],c:2,e:"<b>Metricool</b> integra programación, analítica y monitorización (incluyendo menciones y hashtags). Es muy utilizada por su relación calidad-precio."},
+{id:22,t:"T9",s:"docx",q:"La automatización en redes sociales permite:",o:["Despersonalizar completamente la atención al cliente","Generar contenido de pago","Liberar recursos para tareas estratégicas","Eliminar la necesidad de planificación"],c:2,e:"La <b>automatización</b> libera tiempo y recursos para acciones más creativas y estratégicas. Herramientas: Metricool, Hootsuite, Buffer, ManyChat."},
+{id:23,t:"T9",s:"docx",q:"Entre las principales herramientas de publicación y planificación de redes sociales, podemos encontrar",o:["Hootsuite","Google Academy","Canva","SPSS Statistics"],c:0,e:"<b>Hootsuite</b> es una herramienta principal de publicación y planificación: permite programar en múltiples redes, monitorizar menciones y generar informes."},
+{id:24,t:"T9",s:"docx",q:"¿Por qué es importante definir normas claras de flujo de trabajo en un equipo de Social Media?",o:["Para reducir la creatividad del equipo","Para garantizar eficiencia, claridad en responsabilidades y cumplimiento de plazos","Para no utilizar herramientas digitales","Para eliminar el trabajo en equipo"],c:1,e:"Las normas de flujo de trabajo garantizan <b>eficiencia, claridad en responsabilidades y cumplimiento de plazos</b>, evitando errores como publicar en la cuenta equivocada."},
+{id:25,t:"T9",s:"docx",q:"¿Qué herramienta destaca por integrar CRM social con la gestión de redes?",o:["Metricool","Hootsuite","Sprout Social","Canva"],c:2,e:"<b>Sprout Social</b> destaca por sus filtros avanzados, CRM social integrado e informes detallados. Recomendado para grandes agencias o empresas con equipos."},
+{id:26,t:"T9",s:"docx",q:"¿Cuál es una de las principales ventajas de usar Metricool?",o:["Es completamente gratuita sin límites","Ofrece edición de vídeo avanzada","Destaca por su panel sencillo y buena relación calidad-precio","Permite gestionar grandes equipos multinacionales"],c:2,e:"<b>Metricool</b> destaca por su panel sencillo, buena relación calidad-precio y facilidad de uso. Integra programación, analítica y monitorización."},
+{id:27,t:"T9",s:"docx",q:"¿Cuál de los siguientes roles tiene acceso total para configurar cuentas, planes, pagos y permisos en una plataforma?",o:["Analista","Editor o community manager","Administrador","Moderador"],c:2,e:"El rol de <b>Administrador</b> tiene acceso total: configura cuentas, planes, pagos y permisos. El editor crea/publica pero no gestiona la cuenta principal."},
+{id:28,t:"T9",s:"docx",q:"Entre las principales herramientas de monitorización y escucha social en redes sociales, podemos encontrar:",o:["Google Drive","Adobe Premiere Pro","Google Alerts","CapCut"],c:2,e:"<b>Google Alerts</b> es un servicio gratuito que envía alertas por correo cuando se publican nuevos resultados relacionados con las palabras clave configuradas."},
+{id:29,t:"T9",s:"docx",q:"¿Para qué tipo de usuarios está especialmente recomendado Sprout Social?",o:["Freelancers y microempresas","Community Managers individuales que inician su carrera","Pequeñas agencias locales","Grandes agencias o empresas con equipos y CRM integrados"],c:3,e:"<b>Sprout Social</b> está recomendado para <b>grandes agencias o empresas</b> con equipos. Supera los 80€/mes por usuario, pero incluye CRM social y flujos de aprobación."},
+{id:30,t:"T9",s:"docx",q:"¿Cuál de estas funciones NO pertenece a Hootsuite?",o:["Programación de publicaciones","Monitorización de menciones","Edición gráfica profesional","Generación de informes"],c:2,e:"<b>Hootsuite</b> NO incluye edición gráfica profesional. Sus funciones son: programar publicaciones, monitorizar menciones, gestionar mensajes y generar informes."},
+// T9 KAHOOT
+{id:31,t:"T9",s:"kah",q:"Entre las principales herramientas de publicación y planificación de redes sociales, podemos encontrar: (Kahoot)",o:["Hootsuite","Google Academy","Canva","SPSS"],c:0,e:"<b>Hootsuite</b> es una herramienta líder de publicación y planificación de redes sociales."},
+{id:32,t:"T9",s:"kah",q:"¿Cuál de los siguientes roles tiene acceso total para configurar cuentas, planes, pagos y permisos en una plataforma?",o:["Analista","Editor o community manager","Moderador","Administrador"],c:3,e:"El <b>Administrador</b> tiene acceso total para configurar cuentas, planes, pagos y permisos."},
+{id:33,t:"T9",s:"kah",q:"¿Qué rol puede ver métricas y crear informes sin editar contenido?",o:["Analista","Editor","Administrador","Todas las anteriores son incorrectas"],c:0,e:"El <b>Analista</b> visualiza métricas y genera informes sin capacidad de edición ni publicación."},
+{id:34,t:"T9",s:"kah",q:"Entre las principales herramientas de publicación y planificación que utiliza un Community Manager, podemos encontrar: (Kahoot 2)",o:["Metricool","SPSS","Social+","Publer"],c:0,e:"<b>Metricool</b> es una herramienta muy utilizada por community managers por su panel sencillo y buena relación calidad-precio."},
+// ── T10 EXAMEN ──
+{id:35,t:"T10",s:"docx",q:"¿Qué grupo de influencers destaca por superar el millón de seguidores y generar un impacto masivo gracias a su notoriedad pública?",o:["Nanoinfluencers","Microinfluencers","Macroinfluencers","Celebridades o megainfluencers"],c:3,e:"Las <b>Celebridades o megainfluencers</b> superan el millón de seguidores, son figuras públicas con impacto masivo. Sus campañas son más costosas."},
+{id:36,t:"T10",s:"docx",q:"¿Qué es un embajador de marca?",o:["Influencer que participa en un único sorteo","Usuario que menciona la marca una vez en stories","Influencer que representa a la marca de forma continua y estable","Celebridad que no genera contenido para la marca"],c:2,e:"Un <b>embajador de marca</b> es un influencer que representa a la marca de forma continua y estable, con valores alineados, generando confianza duradera."},
+{id:37,t:"T10",s:"docx",q:"Selecciona la opción que mejor describe la función principal de un influencer:",o:["Publicar contenido sin intención de generar impacto en su audiencia","Actuar como una figura con credibilidad y alcance capaz de influir en las decisiones de compra de sus seguidores","Compartir únicamente información técnica sin interacción con la comunidad","Crear contenido sin establecer vínculos con las marcas"],c:1,e:"Un <b>influencer</b> actúa como figura con credibilidad y alcance capaz de influir en las decisiones de compra de su audiencia, generando confianza y conexión directa."},
+{id:38,t:"T10",s:"docx",q:"Entre las principales herramientas de búsqueda y gestión de influencers, podemos encontrar:",o:["Metricool","Influencity","Statistics Suite","Google Sheets"],c:1,e:"<b>Influencity</b> es una plataforma de búsqueda de influencers que destaca por filtrar por sectores, engagement y país, con informes completos sobre calidad de seguidores."},
+{id:39,t:"T10",s:"docx",q:"¿Cuál de las siguientes plataformas ofrece filtros más detallados y permite detectar seguidores falsos?",o:["Metricool","SocialPubli","Heepsy","Upfluence"],c:2,e:"<b>Heepsy</b> ofrece filtros más detallados y permite detectar seguidores falsos, muy importante para validar la autenticidad antes de contratar."},
+{id:40,t:"T10",s:"docx",q:"¿Qué elemento NO puede faltar en un briefing para influencers?",o:["Datos fiscales del influencer","Objetivos y mensaje clave de la campaña","Nombre completo de sus seguidores","Número de publicaciones en la red social de la marca"],c:1,e:"El <b>briefing</b> para influencers debe incluir obligatoriamente: objetivos y mensaje clave de la campaña, junto con fechas, formato, requisitos legales y tono."},
+{id:41,t:"T10",s:"docx",q:"¿Cuál es la ventaja principal de los microinfluencers frente a macroinfluencers?",o:["Su alcance es siempre internacional","Generan mayor engagement y confianza gracias a su especialización","Sus publicaciones no requieren etiquetado publicitario","Tienen comunidades menos activas"],c:1,e:"Los <b>microinfluencers</b> (10K-100K seguidores) generan mayor engagement y confianza gracias a su especialización. El 85% de consumidores confía más en ellos que en anuncios."},
+{id:42,t:"T10",s:"docx",q:"Según normativa, ¿cómo debe etiquetarse un contenido patrocinado en redes sociales?",o:["No es necesario etiquetarlo","Con hashtags como #ad o #colaboraciónpagada","Únicamente con el logo de la marca","Solo si es un macro influencer"],c:1,e:"Es <b>obligatorio</b> etiquetar contenidos patrocinados con <b>#ad, #publi o #colaboraciónpagada</b>. La publicidad encubierta está sancionada legalmente."},
+{id:43,t:"T10",s:"docx",q:"¿Qué significa co-creación en el marketing de influencers?",o:["Hacer sorteos con influencers","Diseñar un producto o línea junto al influencer","Asistir a un evento organizado por la marca","Contratar un servicio de métricas para influencers"],c:1,e:"La <b>co-creación</b> es una colaboración donde el influencer participa activamente en la creación de un producto o colección, añadiendo autenticidad y expectación."},
+{id:44,t:"T10",s:"docx",q:"¿Qué riesgo implica el uso no crítico de tendencias?",o:["Reducción de seguidores","Riesgo reputacional y contradicción con los valores de marca","Mejora de la notoriedad de marca","Aumento de engagement"],c:1,e:"Adoptar tendencias sin análisis puede generar <b>riesgo reputacional</b> si no encajan con los valores de marca, o rechazo si el origen/implicaciones culturales son problemáticos."},
+{id:45,t:"T10",s:"docx",q:"Uno de los requisitos fundamentales para organizar un sorteo o concurso en redes sociales es",o:["Publicarlo sin reglas para que resulte más espontáneo","Incluir bases legales claras y accesibles que expliquen participación, fechas y criterios de selección","Entregar premios sin declarar su valor económico para evitar trámites","Realizar el sorteo en cualquier plataforma sin comprobar si permite este tipo de dinámicas"],c:1,e:"Todo sorteo debe incluir <b>bases legales claras y accesibles</b>: quién puede participar, cómo, fechas, criterios de selección y tratamiento de datos (RGPD)."},
+// T10 KAHOOT
+{id:46,t:"T10",s:"kah",q:"¿Qué papel suele desempeñar un influencer?",o:["Elaborar informes financieros para empresas","Gestionar bases de datos internas de una compañía","Influir en las decisiones de compra de una audiencia","Cerrar acuerdos comerciales entre proveedores"],c:2,e:"Los <b>influencers</b> actúan como figuras con credibilidad que influyen en las decisiones de compra de su audiencia."},
+{id:47,t:"T10",s:"kah",q:"Entre las principales herramientas de búsqueda y gestión de influencers, podemos encontrar: (Kahoot)",o:["Metricool","Influencity","Google Sheets","Todas las anteriores son incorrectas"],c:1,e:"<b>Influencity</b> es la herramienta de búsqueda y gestión de influencers con filtros por sectores, engagement y país."},
+{id:48,t:"T10",s:"kah",q:"¿Qué factor indica si un influencer tiene seguidores reales y sin bots?",o:["Engagement","Afinidad con la marca","Creatividad","Credibilidad y reputación"],c:3,e:"La <b>credibilidad y reputación</b> del influencer, verificada con herramientas como Heepsy o HypeAuditor, indica si sus seguidores son reales y sin bots."},
+{id:49,t:"T10",s:"kah",q:"¿Para qué sirve el briefing en una campaña con influencers?",o:["Elegir el color del logo","Decidir el sueldo del CM","Definir objetivos y requisitos","Todas las anteriores son correctas"],c:2,e:"El <b>briefing</b> es el documento que define los objetivos, requisitos, mensaje clave, formatos, fechas y condiciones legales de la campaña con el influencer."},
+{id:50,t:"T10",s:"kah",q:"¿Qué mide el alcance de una publicación?",o:["Tiempo que dura online","Número total de impresiones","Likes recibidos","Usuarios únicos que la ven"],c:3,e:"El <b>alcance</b> mide el número de <b>usuarios únicos</b> que han visto la publicación, sin importar cuántas veces la hayan visto."},
+// ── T11 EXAMEN ──
+{id:51,t:"T11",s:"docx",q:"¿Qué elemento es imprescindible en un copywriting publicitario?",o:["Un texto largo y descriptivo","Un saludo informal","Una llamada a la acción (CTA)","Un hashtag al final siempre"],c:2,e:"En el copywriting publicitario es imprescindible incluir una <b>CTA (llamada a la acción)</b> clara que indique al usuario qué hacer a continuación."},
+{id:52,t:"T11",s:"docx",q:"¿Qué representa el ROAS?",o:["El coste por clic de un anuncio.","La tasa de conversión de una campaña.","El retorno económico por cada euro invertido en publicidad.","El porcentaje de visualizaciones completadas."],c:2,e:"El <b>ROAS (Return On Ad Spend)</b> mide el retorno económico por cada euro invertido en publicidad. Un ROAS de 3 significa 3€ generados por cada €  gastado."},
+{id:53,t:"T11",s:"docx",q:"¿Qué elemento se modifica en las pruebas A/B para determinar qué versión de un anuncio obtiene mejores resultados?",o:["Un solo componente del anuncio, como la imagen, el copy o la llamada a la acción","Únicamente el público objetivo seleccionado","El presupuesto total de la campaña","Todos los elementos del anuncio al mismo tiempo"],c:0,e:"En las <b>pruebas A/B</b> se cambia <b>UN SOLO elemento</b> (imagen, copy o CTA) para identificar con precisión cuál genera mejores resultados."},
+{id:54,t:"T11",s:"docx",q:"¿Qué métrica indica el beneficio generado por cada euro invertido en publicidad?",o:["CTR","CPC","CPM","ROAS"],c:3,e:"El <b>ROAS</b> indica cuánto beneficio se genera por cada euro invertido en publicidad. Es el KPI principal para campañas de conversión."},
+{id:55,t:"T11",s:"docx",q:"¿Cómo se llama la estrategia de crear dos versiones de un anuncio cambiando un solo elemento para analizar su rendimiento?",o:["Storytelling visual","Copywriting persuasivo","Pruebas A/B","Remarketing dinámico"],c:2,e:"Las <b>pruebas A/B</b> consisten en crear variantes de un anuncio cambiando un solo elemento (imagen, copy o CTA) para analizar cuál funciona mejor."},
+{id:56,t:"T11",s:"docx",q:"En relación con la publicidad en redes sociales, ¿qué ventaja destaca el uso del vídeo como formato de contenido digital?",o:["Reduce el engagement en comparación con las imágenes estáticas","Limita la cantidad de información que puede comunicarse","Genera mayor atención y permite explicar procesos o mostrar productos en uso","No permite incluir sonido ni texto en pantalla"],c:2,e:"El <b>vídeo</b> genera mayor engagement que las imágenes estáticas y permite explicar procesos o mostrar productos en uso. Es el formato con mayor impacto."},
+{id:57,t:"T11",s:"docx",q:"¿Cuál es el objetivo principal de una campaña de notoriedad de marca?",o:["Generar ventas directas","Incrementar los clics en la web","Aumentar el conocimiento de la marca","Conseguir registros de leads"],c:2,e:"Las <b>campañas de notoriedad de marca</b> buscan que el mayor número de personas conozca la marca. Se miden por alcance e impresiones."},
+{id:58,t:"T11",s:"docx",q:"¿Cuál es el principal atractivo de los vídeos cortos?",o:["Bajo coste de producción","Su capacidad de captar atención en pocos segundos","Mayor duración de visualización","Alta calidad cinematográfica"],c:1,e:"Los <b>vídeos cortos</b> (TikTok, Reels, Shorts) destacan por su capacidad de captar atención en los primeros segundos y su alto potencial de viralización."},
+{id:59,t:"T11",s:"docx",q:"¿Qué tipo de campaña busca principalmente generar ventas o registros?",o:["Campaña de interacción","Campaña de notoriedad","Campaña de conversiones","Campaña de tráfico web"],c:2,e:"Las <b>campañas de conversiones</b> se diseñan para conseguir acciones concretas de valor: ventas, reservas, descargas o registros. Se miden con ROAS."},
+{id:60,t:"T11",s:"docx",q:"¿Qué permite la puja manual en publicidad digital?",o:["Que la plataforma gestione la inversión automáticamente","Alcanzar más usuarios con menos presupuesto","Definir el importe máximo por acción","Garantizar siempre el mejor resultado"],c:2,e:"La <b>puja manual</b> permite definir el importe máximo que pagaremos por cada acción (clic, visualización, conversión). Requiere más conocimiento que la automática."},
+{id:61,t:"T11",s:"docx",q:"¿Qué métrica indica el coste medio de cada clic en un anuncio?",o:["CTR","CPM","CPC","ROAS"],c:2,e:"El <b>CPC (Coste Por Clic)</b> indica el coste medio de cada clic recibido en un anuncio. Es clave en campañas de tráfico web."},
+{id:62,t:"T11",s:"docx",q:"¿Qué KPI permite conocer la eficacia de un Call To Action en un anuncio?",o:["ROAS.","Tasa de conversión.","CTR (Click-through rate).","CPM."],c:2,e:"El <b>CTR (Click-Through Rate)</b> mide el porcentaje de usuarios que hacen clic en el anuncio respecto al total de impresiones. Evalúa la eficacia del CTA."},
+{id:63,t:"T11",s:"docx",q:"¿Qué formato publicitario permite mostrar varias imágenes o vídeos en un mismo anuncio?",o:["Imagen estática","Vídeo","Carrusel","Stories patrocinados"],c:2,e:"El <b>carrusel</b> es un formato muy versátil que permite incluir varias imágenes o vídeos en un mismo anuncio, deslizándolos horizontalmente."},
+// T11 KAHOOT
+{id:64,t:"T11",s:"kah",q:"¿Qué indica el ROAS en una campaña publicitaria?",o:["La velocidad de carga de una página web","El número total de seguidores ganados en redes sociales","El beneficio generado por cada euro invertido en publicidad","El número de empleados que participan en una campaña"],c:2,e:"El <b>ROAS</b> indica el beneficio generado por cada euro invertido en publicidad. Es la métrica clave para evaluar campañas de conversión."},
+{id:65,t:"T11",s:"kah",q:"¿Qué formato publicitario permite incluir varias imágenes o vídeos que el usuario puede deslizar horizontalmente?",o:["Banner emergente","Anuncio por correo electrónico","Publicidad en buscadores","Carrusel"],c:3,e:"El <b>carrusel</b> permite incluir varias imágenes o vídeos en un mismo anuncio que el usuario puede deslizar horizontalmente."},
+// ── T12 EXAMEN ──
+{id:66,t:"T12",s:"docx",q:"¿Cuál es la principal ventaja que ofrecen los dashboards en la gestión y análisis de métricas digitales?",o:["Integran todas las métricas clave en un solo panel y muestran datos actualizados en tiempo real","Permiten crear anuncios automáticamente sin intervención humana","Sustituyen por completo a las herramientas de analítica tradicionales","Solo funcionan en campañas de pago"],c:0,e:"Los <b>dashboards</b> integran todas las métricas clave en un solo panel con datos en tiempo real, agilizando la toma de decisiones y evitando dispersión."},
+{id:67,t:"T12",s:"docx",q:"¿Qué indicador permite saber qué porcentaje de usuarios hace clic en un enlace respecto al total de impresiones?",o:["Tasa de conversión","CPC","CTR","CPM"],c:2,e:"El <b>CTR (Click-Through Rate)</b> es el porcentaje de usuarios que hacen clic en un enlace respecto al número total de impresiones (veces que se mostró)."},
+{id:68,t:"T12",s:"docx",q:"¿Cuál es la utilidad principal de las gráficas de líneas?",o:["Mostrar el reparto porcentual de una variable.","Comparar resultados de varias campañas en barras.","Analizar la evolución temporal de un indicador.","Visualizar tablas dinámicas de métricas."],c:2,e:"Las <b>gráficas de líneas</b> son ideales para analizar la <b>evolución temporal</b> de indicadores como seguidores, engagement o visualizaciones a lo largo del tiempo."},
+{id:69,t:"T12",s:"docx",q:"¿Cuál es el principal objetivo de utilizar gráficos en un informe?",o:["Facilitar la interpretación visual de los datos","Decorar el informe con elementos atractivos","Evitar mostrar cifras exactas","Ocultar información poco relevante"],c:0,e:"Los <b>gráficos</b> convierten los datos en representaciones visuales fáciles de interpretar, facilitando la comprensión y apoyando la toma de decisiones."},
+{id:70,t:"T12",s:"docx",q:"¿Cuál de las siguientes herramientas sirve para crear dashboards personalizados?",o:["TikTok Analytics.","Google Data Studio.","Instagram Stories.","LinkedIn Pages."],c:1,e:"<b>Google Data Studio (Looker Studio)</b> permite crear dashboards interactivos conectando múltiples fuentes de datos. Es gratuito y muy completo."},
+{id:71,t:"T12",s:"docx",q:"¿Cuál es la principal diferencia entre alcance e impresiones?",o:["El alcance mide interacciones y las impresiones ventas.","El alcance cuenta usuarios únicos, las impresiones cuentan repeticiones.","Las impresiones solo cuentan stories y el alcance publicaciones.","No existe diferencia, son métricas sinónimas."],c:1,e:"<b>Alcance</b>: número de usuarios únicos. <b>Impresiones</b>: total de veces que se mostró el contenido, incluidas repeticiones al mismo usuario."},
+{id:72,t:"T12",s:"docx",q:"¿Qué métrica contabiliza todas las veces que una publicación se muestra en pantalla, incluso si un mismo usuario la ve varias veces?",o:["Alcance","Impresiones","CTR","Conversiones"],c:1,e:"Las <b>impresiones</b> contabilizan el total de veces que una publicación se muestra en pantalla, incluyendo repeticiones al mismo usuario."},
+{id:73,t:"T12",s:"docx",q:"¿Qué indica el engagement rate?",o:["El número total de seguidores nuevos.","El nivel de interacción respecto al alcance o seguidores.","La cantidad de clics en enlaces externos.","El tiempo medio de visualización de un vídeo."],c:1,e:"El <b>engagement rate</b> mide el porcentaje de interacciones (likes, comentarios, guardados, compartidos) respecto al número de seguidores o al alcance."},
+{id:74,t:"T12",s:"docx",q:"¿Cuál es la ventaja de utilizar tablas dinámicas?",o:["Permiten crear stories interactivas.","Analizan solo vídeos y reels.","Filtran y reorganizan grandes volúmenes de datos de forma eficiente.","Sustituyen por completo a los dashboards."],c:2,e:"Las <b>tablas dinámicas</b> (Excel, Google Sheets) permiten reorganizar y filtrar grandes volúmenes de datos según criterios personalizados: campaña, canal, fecha, tipo de contenido."},
+{id:75,t:"T12",s:"docx",q:"¿Cuál de estas herramientas permite crear dashboards interactivos conectando múltiples fuentes de datos?",o:["PowerPoint","Google Data Studio (Looker Studio)","Canva","Google Sheets"],c:1,e:"<b>Google Data Studio (Looker Studio)</b> es una plataforma gratuita que conecta diversas fuentes de datos y genera paneles de control interactivos en tiempo real."},
+{id:76,t:"T12",s:"docx",q:"¿Qué es el benchmarking interno?",o:["Comparar resultados con competidores directos.","Analizar KPIs sectoriales.","Comparar resultados de campañas propias en diferentes periodos.","Medir el crecimiento de la comunidad en un mes."],c:2,e:"El <b>benchmarking interno</b> consiste en comparar las campañas actuales con acciones previas de la misma organización, identificando evoluciones y lecciones aprendidas."},
+{id:77,t:"T12",s:"docx",q:"¿Para qué se utilizan los mapas de calor en informes de rendimiento digital?",o:["Identificar las zonas más activas de interacción en una web","Medir la temperatura media de los usuarios","Comparar seguidores en redes sociales","Programar campañas automáticas de publicidad"],c:0,e:"Los <b>mapas de calor (heatmaps)</b> muestran con gradientes de color las zonas de una web donde los usuarios hacen más clic o se detienen más tiempo."},
+// T12 KAHOOT
+{id:78,t:"T12",s:"kah",q:"¿Qué mide el engagement rate en redes sociales?",o:["El nivel de interacción de los usuarios con un contenido","La velocidad de carga de una página web","La cantidad de memoria disponible en un servidor","El número de dispositivos conectados a una red"],c:0,e:"El <b>engagement rate</b> mide el nivel de interacción de los usuarios con el contenido: likes, comentarios, compartidos y guardados."},
+{id:79,t:"T12",s:"kah",q:"¿Qué tipo de gráfico se utiliza para mostrar proporciones entre categorías?",o:["Gráfico circular","Gráfico de dispersión","Gráfico de columnas apiladas","Gráfico de área"],c:0,e:"El <b>gráfico circular (o de pastel)</b> se emplea para mostrar distribuciones porcentuales, por ejemplo el reparto del tráfico entre redes sociales."},
+{id:80,t:"T12",s:"kah",q:"¿Qué mide el alcance de una publicación?",o:["Tiempo que dura online","Número total de impresiones","Likes recibidos","Usuarios únicos que la ven"],c:3,e:"El <b>alcance</b> mide el número de <b>usuarios únicos</b> que han visto la publicación."},
+{id:81,t:"T12",s:"kah",q:"¿Qué muestran los mapas de calor en una web?",o:["Zonas con más interacción","El color favorito del usuario","La velocidad del WiFi","El número de seguidores"],c:0,e:"Los <b>mapas de calor</b> muestran las zonas de una web con más interacción: clics, tiempo de permanencia y desplazamiento del usuario."},
+// ── T13 EXAMEN ──
+{id:82,t:"T13",s:"docx",q:"¿Qué elemento es fundamental para que la comunicación de resultados sea eficaz?",o:["Uso excesivo de tecnicismos","Presentar todos los datos sin filtrar","Claridad, síntesis y enfoque en decisiones","Extensión mínima de 20 páginas"],c:2,e:"La comunicación de resultados eficaz se basa en <b>claridad</b> (lenguaje sencillo), <b>síntesis</b> (datos relevantes) y <b>enfoque en decisiones</b> (recomendaciones claras)."},
+{id:83,t:"T13",s:"docx",q:"Uno de los tipos de gráficos más utilizados para observar tendencias a lo largo del tiempo es:",o:["El gráfico circular","El gráfico de barras","El gráfico de líneas","El gráfico de dispersión"],c:2,e:"Las <b>gráficas de líneas</b> son ideales para observar tendencias a lo largo del tiempo, como el crecimiento de seguidores o visualizaciones mensuales."},
+{id:84,t:"T13",s:"docx",q:"Uno de los pilares esenciales en la estructura de un informe es",o:["Incluir todas las métricas posibles sin filtrar para ofrecer la mayor cantidad de datos","Presentar los datos relevantes acompañados de gráficos o comparaciones que faciliten su interpretación","Evitar conclusiones para no influir en la toma de decisiones","Omitir la metodología para no sobrecargar el documento"],c:1,e:"Un pilar esencial del informe es <b>presentar datos relevantes con gráficos o comparaciones</b> que faciliten su interpretación, no sobrecargar con todos los datos disponibles."},
+{id:85,t:"T13",s:"docx",q:"Uno de los principales errores al elaborar un informe de métricas digitales es:",o:["Incluir únicamente tres métricas básicas","Presentar datos sin contexto ni comparaciones que permitan interpretarlos","Utilizar gráficos y tablas para visualizar la información","Añadir conclusiones y propuestas de mejora"],c:1,e:"Error principal: <b>presentar datos sin contexto</b>. Un dato aislado no transmite nada; hay que compararlo con periodos anteriores o con objetivos definidos."},
+{id:86,t:"T13",s:"docx",q:"¿Cuál es una de las principales funciones del informe en la labor del Community Manager?",o:["Generar contenido viral automáticamente","Transformar datos en conocimiento útil para la toma de decisiones","Programar publicaciones en redes sociales","Aumentar el número de seguidores sin análisis previo"],c:1,e:"El informe permite al CM <b>transformar datos en conocimiento útil para la toma de decisiones</b>: justificar acciones, optimizar esfuerzos y establecer mejoras."},
+{id:87,t:"T13",s:"docx",q:"¿Qué significa optimizar en la toma de decisiones basada en datos?",o:["Eliminar métricas que no se entienden.","Mejorar el rendimiento de campañas activas realizando ajustes.","Cambiar todo el plan estratégico sin analizar.","Aumentar únicamente el presupuesto publicitario."],c:1,e:"<b>Optimizar</b> significa mejorar el rendimiento de campañas activas mediante ajustes: pausar anuncios de bajo rendimiento, aumentar presupuesto en los más efectivos."},
+{id:88,t:"T13",s:"docx",q:"¿Qué tipo de informe se utiliza tras finalizar una campaña para evaluar los resultados y aprendizajes?",o:["Informe operativo","Informe de resultados","Informe de seguimiento","Informe de planificación"],c:1,e:"El <b>informe de resultados</b> se utiliza tras finalizar una acción específica. Evalúa objetivos alcanzados, ROAS, aprendizajes y conclusiones para futuras acciones."},
+{id:89,t:"T13",s:"docx",q:"¿Cuál de las siguientes afirmaciones define mejor un informe estratégico?",o:["Evalúa campañas específicas al finalizar una acción concreta","Revisa el número de publicaciones diarias","Relaciona los resultados con los objetivos de marketing y propone mejoras","Contiene exclusivamente gráficos de desempeño"],c:2,e:"El <b>informe estratégico</b> relaciona los resultados con los objetivos de marketing y de negocio, incluyendo análisis de tendencias y propuestas de mejora. Se elabora mensual/trimestralmente."},
+{id:90,t:"T13",s:"docx",q:"¿Cuál es el propósito principal de las propuestas de mejora derivadas del análisis de datos?",o:["Llenar espacio en el informe","Aumentar la frecuencia de publicaciones","Optimizar la estrategia digital y mejorar los resultados","Justificar el uso de todas las herramientas disponibles"],c:2,e:"Las <b>propuestas de mejora</b> derivadas del análisis transforman hallazgos en acciones concretas para optimizar la estrategia digital y mejorar resultados futuros."},
+// T13 KAHOOT
+{id:91,t:"T13",s:"kah",q:"¿Qué herramienta permite crear presentaciones visuales mediante plantillas de diseño?",o:["Antivirus corporativo","Editor de código","Microsoft Word","Canva"],c:3,e:"<b>Canva</b> permite crear presentaciones visuales atractivas para compartir resultados de forma clara. Sus plantillas facilitan la comunicación de datos."},
+{id:92,t:"T13",s:"kah",q:"¿Qué muestran los mapas de calor en una web? (T13)",o:["Zonas con más interacción","El color favorito del usuario","La velocidad del WiFi","El número de seguidores"],c:0,e:"Los <b>mapas de calor</b> muestran las zonas de una web con más interacción del usuario: clics, desplazamiento y tiempo de permanencia."},
+// ── T14 EXAMEN ──
+{id:93,t:"T14",s:"docx",q:"Uno de los principales marcos legales que regula el tratamiento legítimo de datos personales en la Unión Europea es:",o:["La Ley de Propiedad Intelectual","El Reglamento General de Protección de Datos (RGPD)","La Ley de Publicidad","El Código de Conducta de Redes Sociales"],c:1,e:"El <b>RGPD</b> (Reglamento General de Protección de Datos) establece los principios para el tratamiento de datos personales en la UE: consentimiento, transparencia y derecho al olvido."},
+{id:94,t:"T14",s:"docx",q:"Entre los aspectos clave de la responsabilidad digital en el trabajo del community manager se encuentra:",o:["Fomentar hábitos saludables en el uso de redes y proteger la privacidad de los usuarios","Publicar contenido de forma constante sin considerar el impacto en la audiencia","Compartir datos personales para generar mayor cercanía con la comunidad","Ignorar los efectos emocionales que pueden causar los contenidos digitales"],c:0,e:"La responsabilidad digital del CM incluye <b>fomentar hábitos saludables</b> en el uso de redes y proteger la privacidad de los usuarios."},
+{id:95,t:"T14",s:"docx",q:"¿Qué implica la responsabilidad digital?",o:["Cumplir únicamente con las leyes fiscales.","Actuar de forma ética y consciente en el entorno digital.","Usar redes sociales solo para entretenimiento.","Automatizar todas las respuestas al público."],c:1,e:"La <b>responsabilidad digital</b> implica actuar de forma ética y consciente en el entorno digital, cuidando privacidad, veracidad y bienestar de la comunidad."},
+{id:96,t:"T14",s:"docx",q:"Uno de los principios fundamentales del RGPD es:",o:["Garantizar que el tratamiento de los datos sea lícito, transparente y comprensible para el usuario","Permitir recopilar todos los datos posibles para usarlos en campañas futuras sin límite","Compartir datos personales con terceros sin necesidad de informar al usuario","Conservar los datos de manera indefinida, incluso cuando ya no sean necesarios"],c:0,e:"Un principio fundamental del <b>RGPD</b> es que el tratamiento de datos sea <b>lícito, transparente y comprensible</b> para el usuario. El consentimiento debe ser explícito."},
+{id:97,t:"T14",s:"docx",q:"¿Qué función cumple la LSSI en España?",o:["Regular la privacidad en redes sociales.","Normar los servicios digitales y el comercio electrónico.","Limitar la publicidad en televisión.","Controlar las cuentas corporativas de Instagram."],c:1,e:"La <b>LSSI-CE</b> (Ley de Servicios de la Sociedad de la Información y Comercio Electrónico) norma el comercio electrónico y la responsabilidad de los prestadores de servicios en Internet."},
+{id:98,t:"T14",s:"docx",q:"¿Qué herramienta ayuda a eliminar parte de la huella digital?",o:["TikTok Analytics.","Hootsuite.","Solicitudes de eliminación en Google.","Creación de memes virales"],c:2,e:"Las <b>solicitudes de eliminación en Google</b> permiten ejercer el derecho al olvido, pidiendo la desindexación de información personal en los resultados de búsqueda."},
+{id:99,t:"T14",s:"docx",q:"¿Qué es el derecho al olvido?",o:["Una técnica para borrar cookies del navegador.","La opción de cerrar cuentas en redes sociales.","El derecho a solicitar la eliminación de datos personales en internet.","La posibilidad de usar pseudónimos online."],c:2,e:"El <b>derecho al olvido</b> reconocido por el RGPD es el derecho a solicitar la eliminación de datos personales en internet cuando ya no son necesarios o son inexactos."},
+// T14 KAHOOT
+{id:100,t:"T14",s:"kah",q:"¿Qué normativa regula el comercio electrónico y la responsabilidad de los prestadores de servicios en Internet?",o:["(LSSI-CE)","Ley de Propiedad Horizontal","Reglamento de Seguridad Privada","Código Civil"],c:0,e:"La <b>LSSI-CE</b> regula el comercio electrónico y la responsabilidad de los prestadores de servicios en Internet en España."},
+{id:101,t:"T14",s:"kah",q:"¿Qué ley protege las creaciones originales como imágenes, vídeos o textos?",o:["Ley de Servicios de la Sociedad de la Información","Ley de Protección de Datos Personales","Ley General de las redes sociales","Ley de Propiedad Intelectual"],c:3,e:"La <b>Ley de Propiedad Intelectual</b> protege las creaciones originales: imágenes, vídeos, textos y música. Usar materiales ajenos sin licencia puede conllevar sanciones."},
+// ── T15 EXAMEN ──
+{id:102,t:"T15",s:"docx",q:"Una ventaja del contenido generado por IA es:",o:["Elimina la necesidad de planificación","Permite crear contenido rápidamente y con bajo coste","Garantiza la autenticidad del mensaje","Sustituye al Community Manager"],c:1,e:"El contenido generado por IA permite <b>crear rápidamente y con bajo coste</b>. Herramientas: ChatGPT, Jasper AI, DALL·E. La supervisión humana sigue siendo imprescindible."},
+{id:103,t:"T15",s:"docx",q:"Entre las ventajas que aporta la inteligencia artificial al marketing digital destaca:",o:["La posibilidad de reemplazar totalmente al equipo humano y prescindir de supervisión","La capacidad de automatizar tareas y analizar grandes volúmenes de datos para mejorar la eficiencia","La creación de campañas sin necesidad de información previa ni estrategia","El uso de respuestas automáticas que no requieren personalización ni empatía"],c:1,e:"La <b>IA en marketing digital</b> destaca por automatizar tareas repetitivas y analizar grandes volúmenes de datos para mejorar la eficiencia. La supervisión humana sigue siendo esencial."},
+{id:104,t:"T15",s:"docx",q:"¿Cuál es una característica clave de los contenidos efímeros?",o:["Se archivan automáticamente.","Son vídeos de larga duración.","Su duración limitada fomenta la inmediatez y la espontaneidad.","Solo se usan en campañas de pago."],c:2,e:"Los <b>contenidos efímeros</b> (Stories de Instagram, Snaps) se caracterizan por su duración limitada, lo que fomenta la inmediatez, espontaneidad e interacción directa."},
+{id:105,t:"T15",s:"docx",q:"¿Qué permite la realidad aumentada en redes sociales?",o:["Crear mensajes por voz","Combinar elementos digitales con el entorno físico del usuario","Evitar el uso de filtros","Aumentar el almacenamiento de la app"],c:1,e:"La <b>realidad aumentada (RA)</b> combina elementos digitales con el entorno físico del usuario. Ejemplos: filtros de maquillaje de L'Oréal, prueba de gafas de Ray-Ban en Instagram."},
+// T15 KAHOOT
+{id:106,t:"T15",s:"kah",q:"Entre las ventajas que aporta la inteligencia artificial al marketing digital destaca: (Kahoot)",o:["La posibilidad de reemplazar totalmente al equipo humano","La capacidad de automatizar tareas y analizar grandes volúmenes de datos","La creación de campañas sin necesidad de información previa ni estrategia","Todas las anteriores son correctas"],c:1,e:"La IA destaca por <b>automatizar tareas</b> y analizar grandes volúmenes de datos. La supervisión humana sigue siendo imprescindible."},
+{id:107,t:"T15",s:"kah",q:"Entre los aspectos clave de la responsabilidad digital en el trabajo del community manager se encuentra: (Kahoot)",o:["Publicar contenido de forma constante sin considerar el impacto","Compartir datos personales para generar mayor cercanía con la comunidad","Fomentar hábitos saludables en el uso de redes y proteger la privacidad","Todas las anteriores son incorrectas"],c:2,e:"La responsabilidad digital incluye <b>fomentar hábitos saludables</b> en el uso de redes y proteger la privacidad de los usuarios."},
+{id:108,t:"T15",s:"kah",q:"Entre las principales tendencias en redes sociales podemos encontrar:",o:["Mayor uso de newsletters","Foros especializados","Blogs corporativos","Realidad aumentada"],c:3,e:"La <b>realidad aumentada</b> es una de las principales tendencias en redes sociales: filtros, efectos inmersivos y experiencias interactivas que combinan digital y físico."},
+];
+
+const CHEAT=[
+  {t:"T8",h:"Moderación y Atención al Cliente",rows:[
+    ["Netiqueta","Reglas de comportamiento digital. Norma clave: MAYÚSCULAS = gritar. También: no insultos, respetar turnos, evitar spam."],
+    ["Política comentarios","Negativos → diálogo + empatía. Ofensivos → eliminar/silenciar. Positivos → agradecer públicamente."],
+    ["Intervención","Mediación cuando la conversación se desvía. Con cautela: ni demasiado pronto (censura) ni tarde (conflicto)."],
+    ["Silenciamiento","Ocultar comentarios de un usuario sin notificarle. Útil ante trolls. El usuario los sigue viendo."],
+    ["Bloqueo","Impedir acceso a la marca. Solo en casos graves: insultos reiterados, acoso, contenido ilegal."],
+    ["Tiempos respuesta","Estándar: ≤24h. Óptimo: 6-8h mismo día. Urgentes: <2-3h durante jornada laboral."],
+    ["CRM social","Integra RRSS con base de datos de clientes. Personaliza respuestas. Herramientas: HubSpot, Salesforce."],
+    ["CSAT / NPS","CSAT: escala 1-5. NPS: probabilidad recomendación 0-10 (detractores 0-6, pasivos 7-8, promotores 9-10)."],
+    ["Gestión crisis","1) Actuar rápido y con transparencia 2) Asumir errores 3) Comunicado oficial. Postcrisis: analizar, actualizar protocolos."],
+  ]},
+  {t:"T9",h:"Herramientas de Gestión de RRSS",rows:[
+    ["Hootsuite","Publica en múltiples redes, monitoriza menciones, genera informes. Para agencias y marcas grandes."],
+    ["Buffer","Interfaz intuitiva, ideal para autónomos y pequeños negocios. Planificación por colas semanal."],
+    ["Metricool","Integra programación + analítica + monitorización. Buena relación calidad-precio. Panel sencillo."],
+    ["Creator Studio","Herramienta gratuita de Meta para Facebook e Instagram. Sin coste para pymes y creadores."],
+    ["Brandwatch","Social listening avanzado con IA para multinacionales. Analiza tendencias y percepciones."],
+    ["Google Alerts","Gratuito. Alertas por correo con palabras clave. NO cubre redes sociales, sí prensa y blogs."],
+    ["Talkwalker","Analiza texto, imágenes y vídeos. Detecta logotipos. Para marcas con fuerte identidad visual."],
+    ["Sprout Social","CRM social integrado, filtros avanzados. Para grandes agencias. Supera 80€/mes por usuario."],
+    ["Roles","Administrador: acceso total. Editor/CM: crea y publica. Analista: solo ve métricas e informes."],
+    ["Criterios selección","1) Funcionalidades requeridas 2) Coste/ROI 3) Facilidad de uso 4) Escalabilidad y soporte."],
+  ]},
+  {t:"T10",h:"Marketing de Influencers",rows:[
+    ["Nano (<10K)","Comunidades pequeñas y muy fieles. Alto engagement. Ideal para marcas locales."],
+    ["Micro (10K-100K)","Especialistas en un sector. Alto engagement y confianza. El 85% de consumidores los prefiere."],
+    ["Macro (100K-1M)","Gran alcance y visibilidad. Engagement porcentual menor. Para campañas a gran escala."],
+    ["Mega/Celebridades (>1M)","Impacto masivo. Campañas costosas. Notoriedad pública garantizada."],
+    ["Criterios selección","Afinidad con la marca + Engagement + Credibilidad/reputación + Comunidad y demografía."],
+    ["Herramientas búsqueda","Influencity (filtros por sector/país), Heepsy (detecta falsos), HypeAuditor (autenticidad)."],
+    ["Herramientas gestión","SocialPubli, Coobis, Upfluence. Centralizan pagos, contratos y métricas."],
+    ["Briefing","Objetivos SMART + Público + Mensaje clave + Formato + Fechas + Requisitos legales (#ad) + Tono."],
+    ["Tipos colaboración","Publicaciones patrocinadas, Sorteos, Eventos, Cocreación, Embajadores de marca."],
+    ["Legal","Etiquetado obligatorio: #ad / #publi / #colaboraciónpagada. Contratos formalizados. RGPD en sorteos."],
+  ]},
+  {t:"T11",h:"Publicidad en Redes Sociales",rows:[
+    ["Notoriedad de marca","Objetivo: máximo alcance e impresiones. No busca acción directa de compra."],
+    ["Tráfico web","KPI: CPC (coste por clic) y número de clics. También tasa de rebote (Google Analytics)."],
+    ["Interacción","Objetivo: engagement (likes, comentarios, compartidos, guardados)."],
+    ["Conversiones","Objetivo: ventas, registros, descargas. KPI principal: ROAS."],
+    ["Imagen estática","Formato más sencillo. Bajo coste. Ideal para branding y mensajes directos."],
+    ["Carrusel","Varias imágenes/vídeos horizontales. Ideal para mostrar varios productos o contar historia."],
+    ["Stories/Reels","Pantalla completa vertical. CTA interactivos. Favorece inmediatez en la acción."],
+    ["ROAS","Return On Ad Spend = beneficio por cada euro invertido en publicidad."],
+    ["CTR","Click-Through Rate = % usuarios que hacen clic sobre el total de impresiones."],
+    ["CPC / CPM","CPC: coste medio por clic. CPM: coste por mil impresiones."],
+    ["Prueba A/B","Cambiar UN SOLO elemento (imagen, copy o CTA) para identificar cuál rinde mejor."],
+    ["Pujas","Automática: plataforma optimiza (recomendada para principiantes). Manual: más control, requiere experiencia."],
+  ]},
+  {t:"T12",h:"Análisis de Métricas y KPI",rows:[
+    ["Alcance","Usuarios únicos que han visto el contenido."],
+    ["Impresiones","Total de veces que se mostró el contenido, incluidas repeticiones al mismo usuario."],
+    ["Engagement rate","% interacciones (likes, comentarios, guardados) / seguidores o alcance."],
+    ["CTR","% clics / impresiones. Mide eficacia del CTA."],
+    ["ROAS","Beneficio generado por cada euro invertido en publicidad."],
+    ["Benchmarking interno","Comparar campañas propias en diferentes periodos."],
+    ["Benchmarking externo","Comparar con competidores del sector usando herramientas de análisis."],
+    ["Gráficas de barras","Comparar valores entre distintos elementos o campañas."],
+    ["Gráficas de líneas","Evolución temporal de indicadores (seguidores, engagement, etc.)."],
+    ["Gráficas circulares","Distribuciones porcentuales (ej: reparto de tráfico por red)."],
+    ["Dashboards","Visión global en tiempo real. Herramienta: Google Data Studio / Metricool / Hootsuite."],
+    ["Tablas dinámicas","Filtrar y reorganizar grandes volúmenes de datos (Excel, Google Sheets)."],
+    ["Mapas de calor","Zonas de mayor interacción en webs. Útiles para evaluar landing pages."],
+  ]},
+  {t:"T13",h:"Elaboración de Informes",rows:[
+    ["Informe operativo","Control diario/semanal. Monitorización constante. Para el trabajo día a día del CM."],
+    ["Informe estratégico","Visión amplia, relaciona resultados con objetivos de marketing. Mensual/trimestral."],
+    ["Informe de resultados","Tras finalizar una campaña específica. Evalúa ROAS, aprendizajes, conclusiones."],
+    ["Estructura básica","A) Introducción B) Metodología C) Métricas D) Análisis e interpretación E) Conclusiones."],
+    ["Errores habituales","Sobrecarga de datos + Falta de contexto (comparar con periodos) + Omitir valoraciones/acciones."],
+    ["Comunicación","Claridad (lenguaje sencillo) + Síntesis (resumen ejecutivo) + Enfoque en decisiones."],
+    ["Google Data Studio","Conecta múltiples fuentes y genera dashboards interactivos en tiempo real. Gratuito."],
+    ["Metricool","Informes automáticos y personalizados sobre RRSS, publicidad y tráfico web."],
+  ]},
+  {t:"T14",h:"Aspectos Legales y Ética",rows:[
+    ["RGPD","6 principios: licitud+transparencia, limitación finalidad, minimización, exactitud, limitación plazo, confidencialidad."],
+    ["Consentimiento RGPD","Explícito, libre, informado e inequívoco. No vale casilla preactivada. Puede retirarse fácilmente."],
+    ["LSSI-CE","Regula comercio electrónico y responsabilidad de prestadores de servicios en Internet en España."],
+    ["Propiedad Intelectual","Ley de PI protege creaciones originales. Citar autor NO basta, se necesita licencia."],
+    ["Recursos libres","Pixabay, Pexels, Unsplash, Freepik (imágenes). Revisar siempre la licencia específica."],
+    ["Publicidad RRSS","Etiquetado obligatorio: #ad, #publi, #colaboraciónpagada. Publicidad encubierta = sancionable."],
+    ["Sorteos","Bases legales claras + RGPD + comprobar que la plataforma lo permite. Herramienta: Easypromos."],
+    ["Derecho al olvido","Derecho a solicitar eliminación de datos personales en Internet. Plazo respuesta: 1 mes."],
+    ["Ética profesional","Transparencia, respeto a la comunidad, uso ético de datos (evitar dark patterns), gestión ética de crisis."],
+  ]},
+  {t:"T15",h:"Tendencias y Responsabilidad Digital",rows:[
+    ["Contenidos efímeros","Stories, Snaps: duración limitada que fomenta inmediatez, espontaneidad e interacción directa."],
+    ["Vídeos cortos","TikTok, Reels, Shorts: captan atención en segundos. Alto potencial de viralización."],
+    ["Contenido por IA","ChatGPT, Jasper AI, DALL·E, Canva IA. Rápido y barato. Supervisión humana imprescindible."],
+    ["Análisis predictivo","IA analiza datos para anticipar tendencias y comportamientos. Herramientas: HubSpot, Salesforce."],
+    ["Automatización IA","Metricool, Hootsuite, Buffer, ManyChat. Libera tiempo para tareas creativas y estratégicas."],
+    ["Realidad aumentada","Combina elementos digitales con el entorno físico. Filtros inmersivos (L'Oréal, Ray-Ban)."],
+    ["Redes descentralizadas","Mastodon, Bluesky: mayor privacidad y control de datos. Crecimiento minoritario pero relevante."],
+    ["Responsabilidad digital","Gestión consciente del tiempo + Bienestar digital + Evitar sobreexposición + Educar audiencias."],
+    ["Sostenibilidad","Evitar greenwashing. Marcas con propósito real. Activismo digital coherente con acciones internas."],
+    ["Evaluación tendencias","Analizar si encaja con valores de marca, objetivos y audiencia antes de adoptar cualquier tendencia."],
+  ]},
+];
+
+// ===================== ESTADO =====================
+const ST={
+  mode:'simulacro',tema:'todos',src:'todas',
+  session:[],idx:0,ok:0,ko:0,answered:false,
+  fails:[],
+  hist:{done:0,ok:0},
+  fIdx:0,fFlipped:false,fCards:[],
+};
+
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+function filteredQ(){
+  let q=Q;
+  if(ST.tema!=='todos')q=q.filter(x=>x.t===ST.tema);
+  if(ST.src!=='todas')q=q.filter(x=>x.s===ST.src);
+  return q;
+}
+
+function setMode(m,btn){
+  ST.mode=m;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('filters-tema').style.display=m==='porTema'||m==='flashcards'?'flex':'none';
+  document.getElementById('filters-source').style.display=m==='fallos'?'none':'flex';
+  updateStartBtn();
+}
+
+function selTema(el,t){
+  ST.tema=t;
+  document.querySelectorAll('#filters-tema .tag').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  updateStartBtn();
+}
+
+function selSrc(el,s){
+  ST.src=s;
+  document.querySelectorAll('#filters-source .tag').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function updateStartBtn(){
+  const btn=document.getElementById('start-btn');
+  if(ST.mode==='simulacro')btn.textContent='Empezar simulacro ↗';
+  else if(ST.mode==='flashcards')btn.textContent='Empezar flashcards ↗';
+  else if(ST.mode==='porTema')btn.textContent='Estudiar tema ↗';
+  else if(ST.mode==='fallos')btn.textContent=ST.fails.length>0?`Repasar ${ST.fails.length} fallos ↗`:'Sin fallos aún';
+}
+
+function startSession(){
+  if(ST.mode==='flashcards'){startFlash();return;}
+  let pool=filteredQ();
+  if(ST.mode==='simulacro')pool=shuffle(pool).slice(0,40);
+  else if(ST.mode==='porTema')pool=shuffle(pool);
+  else if(ST.mode==='fallos'){
+    if(ST.fails.length===0)return;
+    pool=shuffle(Q.filter(q=>ST.fails.includes(q.id)));
+  }
+  ST.session=pool;ST.idx=0;ST.ok=0;ST.ko=0;ST.answered=false;
+  showScreen('screen-quiz');
+  renderQ();
+}
+
+function renderQ(){
+  const q=ST.session[ST.idx];
+  const tot=ST.session.length;
+  document.getElementById('q-progress').textContent=`${ST.idx+1}/${tot}`;
+  document.getElementById('progress-fill').style.width=`${(ST.idx/tot)*100}%`;
+  // meta
+  const srcClass=q.s==='kah'?'src-kah':'src-docx';
+  const srcLabel=q.s==='kah'?'🎮 Kahoot':'📝 Examen';
+  document.getElementById('q-meta').innerHTML=`<span class="q-tag tema">${q.t}</span><span class="q-tag ${srcClass}">${srcLabel}</span>`;
+  document.getElementById('q-text').textContent=q.text||q.q;
+  const opts=document.getElementById('q-options');
+  opts.innerHTML='';
+  const letters=['A','B','C','D'];
+  (q.options||q.o).forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='option';
+    btn.innerHTML=`<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick=()=>selectAns(i);
+    opts.appendChild(btn);
+  });
+  document.getElementById('q-explanation').className='explanation';
+  document.getElementById('q-explanation').innerHTML='';
+  document.getElementById('next-btn').className='next-btn';
+  ST.answered=false;
+}
+
+function selectAns(i){
+  if(ST.answered)return;
+  ST.answered=true;
+  const q=ST.session[ST.idx];
+  const correct=q.correct!==undefined?q.correct:q.c;
+  const isOk=i===correct;
+  const btns=document.querySelectorAll('.option');
+  btns.forEach((b,j)=>{b.classList.add('disabled');if(j===correct)b.classList.add(isOk&&j===i?'correct':'show-correct');else if(j===i&&!isOk)b.classList.add('wrong');});
+  const exp=document.getElementById('q-explanation');
+  exp.innerHTML=q.e||'';
+  exp.className='explanation'+(isOk?'':' wrong-exp')+' show';
+  if(isOk){ST.ok++;ST.hist.ok++;ST.fails=ST.fails.filter(id=>id!==q.id);}
+  else{ST.ko++;if(!ST.fails.includes(q.id))ST.fails.push(q.id);}
+  ST.hist.done++;
+  document.getElementById('next-btn').className='next-btn show';
+  document.getElementById('next-btn').textContent=ST.idx===ST.session.length-1?'Ver resultados →':'Siguiente →';
+}
+
+function nextQuestion(){
+  if(ST.idx===ST.session.length-1){showResults();return;}
+  ST.idx++;renderQ();
+}
+
+function showResults(){
+  showScreen('screen-results');
+  const tot=ST.session.length;
+  const pct=Math.round(ST.ok/tot*100);
+  const circle=document.getElementById('score-circle');
+  circle.className='score-circle '+(pct>=50?'pass':'fail');
+  document.getElementById('score-pct').textContent=pct+'%';
+  document.getElementById('score-label').textContent=pct>=50?'Aprobado':'A mejorar';
+  document.getElementById('res-title').textContent='Simulacro completado';
+  document.getElementById('res-sub').textContent=`${ST.ok} correctas · ${ST.ko} fallos · ${tot} total`;
+  document.getElementById('res-correct').textContent=ST.ok;
+  document.getElementById('res-wrong').textContent=ST.ko;
+  document.getElementById('res-total').textContent=tot;
+  // review
+  const rl=document.getElementById('review-list');
+  const wrongs=ST.session.filter(q=>{const c=q.correct!==undefined?q.correct:q.c;return ST.fails.includes(q.id);}).slice(0,5);
+  if(wrongs.length>0){
+    rl.innerHTML=`<div class="review-title">Preguntas falladas</div>`+wrongs.map(q=>{
+      const correct=q.correct!==undefined?q.correct:q.c;
+      const opts=q.options||q.o;
+      return `<div class="review-item">${q.text||q.q}<div class="review-correct">✓ ${opts[correct]}</div></div>`;
+    }).join('');
+  } else {
+    rl.innerHTML='';
+  }
+  document.getElementById('score-label').textContent=pct>=50?'Aprobado':'A mejorar';
+}
+
+function repeatFails(){
+  if(ST.fails.length===0){goHome();return;}
+  const pool=shuffle(Q.filter(q=>ST.fails.includes(q.id)));
+  ST.session=pool;ST.idx=0;ST.ok=0;ST.ko=0;ST.answered=false;
+  showScreen('screen-quiz');renderQ();
+}
+
+// FLASHCARDS
+function startFlash(){
+  let pool=filteredQ();
+  ST.fCards=shuffle(pool);ST.fIdx=0;ST.fFlipped=false;
+  showScreen('screen-flash');renderFlash();
+}
+
+function renderFlash(){
+  const q=ST.fCards[ST.fIdx];
+  const correct=q.correct!==undefined?q.correct:q.c;
+  const opts=q.options||q.o;
+  document.getElementById('f-question').textContent=q.text||q.q;
+  document.getElementById('f-answer').textContent=opts[correct];
+  document.getElementById('f-progress').textContent=`${ST.fIdx+1}/${ST.fCards.length}`;
+  document.getElementById('f-fill').style.width=`${(ST.fIdx/ST.fCards.length)*100}%`;
+  const srcClass=q.s==='kah'?'src-kah':'src-docx';
+  const srcLabel=q.s==='kah'?'🎮 Kahoot':'📝 Examen';
+  document.getElementById('f-meta').innerHTML=`<span class="q-tag tema">${q.t}</span><span class="q-tag ${srcClass}">${srcLabel}</span>`;
+  document.getElementById('flashcard').classList.remove('flipped');
+  document.getElementById('card-controls').style.display='none';
+  ST.fFlipped=false;
+}
+
+function flipCard(){
+  ST.fFlipped=!ST.fFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped',ST.fFlipped);
+  document.getElementById('card-controls').style.display=ST.fFlipped?'flex':'none';
+}
+
+function cardResult(knew){
+  const q=ST.fCards[ST.fIdx];
+  if(!knew&&!ST.fails.includes(q.id))ST.fails.push(q.id);
+  else if(knew)ST.fails=ST.fails.filter(id=>id!==q.id);
+  if(ST.fIdx<ST.fCards.length-1){ST.fIdx++;renderFlash();}
+  else{goHome();}
+}
+
+// CHEATSHEET
+function showCheatsheet(){
+  document.getElementById('cheat-content').innerHTML=CHEAT.map(t=>`
+    <div class="cs-section">
+      <div class="cs-head" onclick="toggleCs(this)">${t.t} — ${t.h} <span>▾</span></div>
+      <div class="cs-body">${t.rows.map(r=>`<div class="cs-row"><span class="cs-key">${r[0]}</span><span class="cs-val">${r[1]}</span></div>`).join('')}</div>
+    </div>`).join('');
+  showScreen('screen-cheat');
+}
+
+function toggleCs(el){const b=el.nextElementSibling;b.classList.toggle('open');el.querySelector('span').textContent=b.classList.contains('open')?'▴':'▾';}
+
+function goHome(){updateStats();showScreen('screen-home');}
+
+function showScreen(id){
+  ['screen-home','screen-quiz','screen-results','screen-flash','screen-cheat'].forEach(s=>{document.getElementById(s).classList.toggle('hidden',s!==id);});
+}
+
+function updateStats(){
+  document.getElementById('stat-done').textContent=ST.hist.done;
+  document.getElementById('stat-correct').textContent=ST.hist.ok;
+  document.getElementById('stat-pct').textContent=ST.hist.done>0?Math.round(ST.hist.ok/ST.hist.done*100)+'%':'—';
+  if(ST.mode==='fallos')document.getElementById('start-btn').textContent=ST.fails.length>0?`Repasar ${ST.fails.length} fallos ↗`:'Sin fallos aún';
+}
+</script>
